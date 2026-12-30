@@ -19,13 +19,34 @@
   /* ---------- helpers ---------- */
   function avatar(a, sm) {
     const cls = "av" + (sm ? " sm" : "");
-    if (a.id === "scarlett") return `<span class="${cls}"><img src="scarlett.svg" alt=""></span>`;
+    if (a.img) return `<span class="${cls} pic"><img src="${a.img}" alt="" loading="lazy"></span>`;
     const ini = a.name.length <= 5 && a.name === a.name.toUpperCase() ? a.name.slice(0, 2) : a.name[0];
     return `<span class="${cls}" style="background:${a.color}" aria-hidden="true">${ini}</span>`;
   }
   function toast(msg) {
     const t = $("#toast"); t.textContent = msg; t.hidden = false;
     clearTimeout(toast.h); toast.h = setTimeout(() => (t.hidden = true), 3200);
+  }
+  function feedbackHref(a) {
+    const subject = a ? `Scarlett demo feedback: ${a.name} (${a.dept})` : "Scarlett demo feedback";
+    const body = [
+      "Tester name: ",
+      "Department: ",
+      a ? `Agent: ${a.name}, ${a.dept}` : "Agent (if any): ",
+      "",
+      "What I asked or tapped: ",
+      "",
+      "What worked: ",
+      "",
+      "What was wrong or confusing: ",
+      "",
+      "What I'd like it to do: ",
+      ""
+    ].join("\n");
+    return `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+  function feedbackBtn(a, extra) {
+    return `<a class="btn secondary fb ${extra || ""}" href="${feedbackHref(a)}" title="Email your feedback about ${esc(a.name)} to ${FEEDBACK_TO}">✉️ Feedback</a>`;
   }
   const isDirector = () => state.viewas === "director";
   const myAgent = () => isDirector() ? null : STAFF_AGENT[state.viewas];
@@ -61,22 +82,24 @@
   /* ---------- chat ---------- */
   function renderPicker() {
     const p = $("#picker");
-    const btn = a => `<button class="agent-btn" data-id="${a.id}" aria-pressed="${a.id === state.agent}">${avatar(a)}<span class="meta"><span class="nm">${esc(a.name)}<span class="dot ${a.status === "live" ? "live" : ""}"></span></span><span class="dp">${esc(a.dept)}</span></span></button>`;
+    const btn = a => `<button class="agent-btn" data-id="${a.id}" aria-pressed="${a.id === state.agent}">${avatar(a)}<span class="meta"><span class="nm">${esc(a.name)}<span class="dot ${SCRIPTS[a.id] ? "live" : ""}"></span></span><span class="dp">${esc(a.dept)}</span></span></button>`;
     if (!isDirector()) {
       p.innerHTML = `<h3>Your agent</h3>` + btn(byId[myAgent()]) +
         `<p class="muted small" style="margin:10px 8px">Staff see only their own department's agent. Switch <b>Viewing as</b> to Director to talk to Scarlett.</p>`;
     } else {
       const ready = AGENTS.filter(a => a.id !== "scarlett" && SCRIPTS[a.id]);
       const later = AGENTS.filter(a => a.id !== "scarlett" && !SCRIPTS[a.id]);
-      p.innerHTML = `<h3>Directors</h3>` + btn(byId.scarlett) + `<h3>Department agents</h3>` + ready.map(btn).join("") +
-        `<h3>Coming later</h3>` + later.map(btn).join("");
+      p.innerHTML = `<h3>Directors</h3>` + btn(byId.scarlett) + `<h3>Department agents · all ${ready.length} in the demo</h3>` + ready.map(btn).join("") +
+        (later.length ? `<h3>Coming later</h3>` + later.map(btn).join("") : "");
     }
     p.querySelectorAll(".agent-btn").forEach(b => b.addEventListener("click", () => selectAgent(b.dataset.id)));
   }
 
   function intro(a) {
     if (a.id === "scarlett") return `<p>Maayong adlaw! I'm Scarlett. Ask me anything about Solea and I'll get the answer from the right agent. Try a suggestion below.</p>`;
-    if (SCRIPTS[a.id]) return `<p>Hi! I'm ${esc(a.name)}, the ${esc(a.dept)} agent. ${esc(a.about)}</p>`;
+    if (SCRIPTS[a.id]) return `<p>Hi! I'm ${esc(a.name)}, the ${esc(a.dept)} agent. ${esc(a.about)}</p>` +
+      (a.status === "restricted" ? `<p class="muted small">Every person and number I show here is made up.</p>` : "") +
+      `<p class="muted small">Try a suggestion below. Tap <b>Feedback</b> at the top to tell MIS what you think.</p>`;
     return `<p>Hi! I'm ${esc(a.name)} (${esc(a.dept)}). I'm not live yet: <b>${esc(STATUS_LABEL[a.status])}</b>, planned for ${esc(a.wave)}.</p><p>${esc(a.about)}</p>`;
   }
 
@@ -84,7 +107,7 @@
     state.agent = id;
     const a = byId[id];
     document.querySelectorAll(".agent-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
-    $("#chatHead").innerHTML = `${avatar(a)}<div><div class="t">${esc(a.name)} <span class="tag ${STATUS_TAG[a.status]}">${esc(STATUS_LABEL[a.status])}</span></div><div class="s">${esc(a.dept)}</div></div>`;
+    $("#chatHead").innerHTML = `${avatar(a)}<div class="grow"><div class="t">${esc(a.name)} <span class="tag ${STATUS_TAG[a.status]}">${esc(STATUS_LABEL[a.status])}</span></div><div class="s">${esc(a.dept)}</div></div>${feedbackBtn(a)}`;
     if (!state.logs[id]) { state.logs[id] = []; pushBot(id, intro(a)); }
     else renderLog();
     renderChips();
@@ -178,6 +201,11 @@
       return think(() => pushBot(logId, `<p>In the live Scarlett I'd look this up in Solea's own systems. This demo only knows the sample questions, so try one of the suggestions below.</p>`));
     }
     if (m.agent === logId) return answerKey(logId, m.key);
+    if (logId === "scarlett" && byId[m.agent].status === "restricted") {
+      const r = byId[m.agent];
+      return think(() => pushBot(logId, `<p>That's ${esc(r.name)}'s area (${esc(r.dept)}). HR, payroll, benefits and clinic answer only staff in their own department, so I don't pass those questions along.</p><p class="muted small">To try ${esc(r.name)} in this demo, tap ${esc(r.name)} in the list or switch <b>Viewing as</b> to that department. Everything there is made up.</p>`,
+        [{label:`Try ${r.name}`, switchTo:r.id}]));
+    }
     if (logId === "scarlett") return answerKey(logId, m.key); // Scarlett routes it to the owning agent
     // a department agent asked about another department: the wall
     const other = byId[m.agent];
@@ -250,12 +278,12 @@
     const ids = Object.keys(STATS);
     const answers = sum(ids.map(i => STATS[i].answers));
     const saved = sum(ids.map(i => STATS[i].saved));
-    const live = AGENTS.filter(a => a.status === "live").length;
+    const live = AGENTS.filter(a => SCRIPTS[a.id]).length;
     d.innerHTML = `
       <h1>Scarlett overview</h1>
       <p class="muted small">Sample week. Counts cover the last 7 days; the budget bar is today. Tap an agent for its own page.</p>
       <div class="kpis">
-        <div class="kpi"><b>${live} of ${AGENTS.length}</b><small>agents live</small></div>
+        <div class="kpi"><b>${live} of ${AGENTS.length}</b><small>agents in the demo</small></div>
         <div class="kpi"><b>${answers}</b><small>answers this week</small></div>
         <div class="kpi"><b>${Math.round(100 * saved / answers)}%</b><small>answered from saved answers, no AI cost</small></div>
         <div class="kpi"><b>${state.approvals.length}</b><small>approvals waiting</small></div>
@@ -267,7 +295,7 @@
           const waiting = state.approvals.filter(x => x.agent === i).length;
           return `<tr class="click" data-agent="${i}" tabindex="0"><td>${avatar(a, true)} <b>${esc(a.name)}</b> <span class="muted small">${esc(a.dept)}</span></td><td><span class="tag ${STATUS_TAG[a.status]}">${esc(STATUS_LABEL[a.status])}</span></td><td class="num">${s.answers}</td><td class="num">${s.saved}</td><td>${bar(s.budget)}</td><td class="num">${waiting}</td><td class="num">${s.errors}</td></tr>`; }).join("")}
       </table></div>
-      <p class="muted small">Each agent has a daily budget. At 80% the head is alerted; at 100% the agent pauses until tomorrow. ${AGENTS.length - ids.length} more agents are defined and join in later waves.</p>`;
+      <p class="muted small">Each agent has a daily budget. At 80% the head is alerted; at 100% the agent pauses until tomorrow. ${AGENTS.length - ids.length - 1 > 0 ? `${AGENTS.length - ids.length - 1} more planned.` : ""}</p>`;
     d.querySelectorAll("tr.click").forEach(r => {
       r.addEventListener("click", () => renderDashboard(r.dataset.agent));
       r.addEventListener("keydown", e => { if (e.key === "Enter") renderDashboard(r.dataset.agent); });
@@ -325,7 +353,13 @@
           <ul><li>19 of 23 receipt photos matched to POs; 4 sent to Accounting to check</li></ul>
           <h3>Purchasing (Percy)</h3>
           <ul><li>2 quote comparisons done; 1 PO request waiting for approval</li></ul>
-          <h3>IT help desk (FRIME)</h3>
+          <h3>Food and beverage (Basil)</h3>
+          <ul><li>Breakfast: 214 covers so far; prep for about 300 tomorrow</li><li>1 item marked 86 still on the room-service menu</li></ul>
+          <h3>Moronimaya and BW Farms (Quinn, SAVI, Fern)</h3>
+          <ul><li>Villa block B is 2 weeks behind, waiting on windows</li><li>2 Moronimaya deliveries late</li><li>BW Farms egg sales covered feed cost 1.6 times this week</li></ul>
+          <h3>Audit and checks (Audra, Chester)</h3>
+          <ul><li>1 possible duplicate payment to check</li><li>9 checks prepared, waiting for approval to print</li></ul>
+          <h3>IT help desk (SoDesk)</h3>
           <ul><li>6 open tickets, 1 near its time limit</li><li>12 of 31 tickets this week solved by self-help</li></ul>
           <h3>Waiting for a yes</h3>
           <ul>${state.approvals.map(x => `<li>${esc(x.title)} (${esc(x.who)})</li>`).join("") || "<li>Nothing waiting</li>"}</ul>
@@ -342,11 +376,12 @@
         <div class="card"><div class="card-top">${avatar(a)}<div class="grow"><div class="t">${esc(a.name)}</div><div class="muted small">${esc(a.dept)}</div></div></div>
         <p style="margin:8px 0"><span class="tag ${STATUS_TAG[a.status]}">${esc(STATUS_LABEL[a.status])}</span></p>
         <p class="small" style="margin:6px 0">${esc(a.about)}</p>
-        ${isDirector() ? `<button class="btn secondary" data-chat="${a.id}">Chat with ${esc(a.name)}</button>` : ""}</div>`).join("")}</div></div>`).join("");
+        <div class="actions">${isDirector() && SCRIPTS[a.id] ? `<button class="btn secondary" data-chat="${a.id}">Chat with ${esc(a.name)}</button>` : ""}${SCRIPTS[a.id] ? feedbackBtn(a) : ""}</div></div>`).join("")}</div></div>`).join("");
     $("#roster").querySelectorAll("[data-chat]").forEach(b => b.addEventListener("click", () => { setView("chat"); selectAgent(b.dataset.chat); }));
   }
 
   /* ---------- start ---------- */
+  $("#footFb").href = feedbackHref(null);
   $("#reset").addEventListener("click", e => { e.preventDefault(); try { sessionStorage.clear(); } catch (_) {} location.reload(); });
   $("#wGo").addEventListener("click", () => { $("#welcome").hidden = true; try { sessionStorage.setItem("seen", "1"); } catch (_) {} $("#input").focus({preventScroll:true}); });
   try { if (!sessionStorage.getItem("seen")) $("#welcome").hidden = false; } catch (_) { $("#welcome").hidden = false; }
