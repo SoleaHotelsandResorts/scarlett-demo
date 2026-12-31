@@ -17,6 +17,8 @@ const AGENTS = [
    about:"Sourcing rules and landed-cost quote comparisons (price, shipping, duty, VAT). Flags sellers with no BIR-valid receipt. Never orders or pays."},
   {id:"sodesk", img:"brand/agents/sodesk.png", name:"SoDesk", dept:"MIS help desk", wave:"Wave 2 · Feb to Mar", status:"built", color:"#1d79b8",
    about:"Tier-1 IT help: tries the MIS-approved fix first, then opens, triages and routes a ticket."},
+  {id:"sage", img:"brand/agents/sage.png", name:"Sage", dept:"Solea University", wave:"Wave 2 · Feb to Mar", status:"built", color:"#8a9a5b",
+   about:"Drafts process memos, onboarding manuals and training steps for each position, and keeps Solea's history. A document is official only after the department head and the final approver sign it."},
   {id:"quinn", img:"brand/agents/quinn.png", name:"Quinn", dept:"Purchasing, Moronimaya", wave:"Wave 2 · Feb to Mar", status:"defined", color:"#6c7a89",
    about:"Quotations and purchase follow-ups for Moronimaya, kept apart from Solea's data."},
   {id:"fern", img:"brand/agents/fern.png", name:"Fern", dept:"Accounting, BW Farms", wave:"Wave 2 · Feb to Mar", status:"defined", color:"#6c7a89",
@@ -34,9 +36,7 @@ const AGENTS = [
   {id:"bennie", img:"brand/agents/bennie.png", name:"Bennie", dept:"Benefits", wave:"Wave 4 · Apr to Jun", status:"restricted", color:"#8e6c8a",
    about:"SSS, PhilHealth, Pag-IBIG and HMO answers from the employee's own record. In real use it stays off until a privacy review, so this demo uses made-up people only."},
   {id:"mira", img:"brand/agents/mira.png", name:"Mira", dept:"Clinic", wave:"Wave 4 · Apr to Jun", status:"restricted", color:"#8e6c8a",
-   about:"Clinic records, kept apart from HR. In real use it stays off until a privacy review, so this demo uses made-up people only."},
-  {id:"sage", name:"Sage", dept:"Solea University docs", wave:"Next to add", status:"planned", color:"#8a9a5b",
-   about:"Turns processes into draft memos, then approved memos into manuals, training and onboarding."}
+   about:"Clinic records, kept apart from HR. In real use it stays off until a privacy review, so this demo uses made-up people only."}
 ];
 
 const STATUS_LABEL = {live:"Live", built:"Built, in testing", defined:"Planned, try the demo", restricted:"Made-up data only", planned:"Planned"};
@@ -45,7 +45,7 @@ const STATUS_TAG = {live:"live", built:"built", defined:"built", restricted:"off
 /* Which agent each "Viewing as" staff role talks to. */
 const STAFF_AGENT = {engineering:"watt", reservations:"ravis", accounting:"penny", purchasing:"percy", mor_purchasing:"quinn",
   bwfarms:"fern", mor_projects:"savi", operations:"otto", fnb:"basil", hr:"harper", payroll:"remy", benefits:"bennie",
-  clinic:"mira", audit:"audra", checks:"chester", mis_user:"sodesk"};
+  clinic:"mira", audit:"audra", checks:"chester", mis_user:"sodesk", learner:"sage"};
 
 /* Where tester feedback goes. The demo is a static page, so each Feedback button opens a prefilled email. */
 const FEEDBACK_TO = "sodesk@soleahotels.com";
@@ -372,12 +372,59 @@ Budget guide: to be set by the project head.</div>`}
 <p>1 of 6 open tickets is close to its limit:</p>
 <ul><li>MIS-1037, Front Office printer, 3h 20m of 4h. Tech on site.</li></ul>
 <p>This week: 31 tickets, 12 solved by self-help with no tech needed.</p>`}
+  ],
+  sage: [
+    {q:"Write a memo for early check-in requests", key:"sg_memo", a:`
+<p><span class="flag">Draft, not official yet</span></p>
+<div class="draft">PROCESS MEMO (sample)
+Early check-in requests
+For: Front Office
+
+Purpose
+Answer every early check-in request the same way.
+
+Steps
+1. Front desk agent checks if the room type is clean and ready.
+2. If ready, offer it and record the time in the guest's booking.
+3. If not ready, store the bags and give the guest a ready time.
+4. Shift supervisor approves any fee waiver.
+
+If something goes wrong
+Call the duty manager.
+
+Still to confirm
+The early check-in fee. I don't guess prices or policies.</div>
+<p>Want any changes? When it's right, send it for sign-off: the department head first, then the final approver.</p>`,
+     actions:[{label:"Send for sign-off", approval:{agent:"sage", title:"First sign-off, memo: Early check-in requests", who:"Front Office Head", detail:"First of two signatures. The memo stays a draft until the final approver signs too.", kind:"Document sign-off", runs:"Not official yet. After this signature it goes to the final approver.", next:{agent:"sage", title:"Final sign-off, memo: Early check-in requests", who:"Final approver", detail:"Second and last signature. The Front Office Head has signed.", kind:"Document sign-off", runs:"The memo becomes official and joins the reading list."}}}]},
+    {q:"Onboarding manual for a front desk agent", key:"sg_onb", a:`
+<p>Here's the outline I'd draft for a <b>Front Desk Agent</b> (sample):</p>
+<ol><li><b>Before day one:</b> uniform, ID and system accounts, and who prepares each</li>
+<li><b>First day:</b> tour, meet the team, watch two check-ins</li>
+<li><b>First week:</b> check in a guest with a supervisor beside you</li>
+<li><b>First month:</b> run a shift's arrivals on your own</li>
+<li><b>Who to ask:</b> by position, not by phone number</li></ol>
+<p>I'd ask the Front Office supervisor a few questions, one at a time, then fill it in. I don't make up steps.</p>`, actions:[{label:"See a finished memo draft", ask:"sg_memo"}]},
+    {q:"Bag-o ko sa F&B. Unsa akong tun-an?", key:"sg_learn", a:`
+<p>Welcome! Mao ni ang basahon sa usa ka <b>Waiter</b>, in order (sample):</p>
+<ol><li>Welcome to F&amp;B: onboarding manual <span class="ok">official</span></li>
+<li>Taking an order: process memo <span class="ok">official</span></li>
+<li>Carrying a tray: training steps <span class="ok">official</span></li></ol>
+<p>Official documents ra akong ipakita diri. Sugdi sa number 1, unya pangutan-a ko kung naay dili klaro.</p>`},
+    {q:"Tell me Solea's history and milestones", key:"sg_hist", a:`
+<p>I don't have Solea's history yet, and I won't guess dates. Each milestone needs a source first, like this made-up example:</p>
+<dl class="kv"><dt>Milestone</dt><dd>Sample resort opens its second pool</dd><dt>Date</dt><dd>To confirm</dd><dt>Source</dt><dd>Interview or company record goes here</dd></dl>
+<p>Tell me a milestone and where it comes from, and I'll draft the page for sign-off.</p>`}
   ]
 };
 
 /* Keyword routing for typed questions: first match wins. */
 const KEYWORDS = [
   {re:/director brief|\bbrief\b/i, agent:"scarlett", key:"s_brief"},
+  {re:/solea.*histor|histor.*solea|milestone/i, agent:"sage", key:"sg_hist"},
+  {re:/tun-?an|(what|unsa).*learn|learn.*first|training|bag-o ko|i'?m new/i, agent:"sage", key:"sg_learn"},
+  {re:/checklist.*(onboard|new hire)|onboard.*checklist/i, agent:"harper", key:"h_onboard"},
+  {re:/onboard|new hire|new employee|manual/i, agent:"sage", key:"sg_onb"},
+  {re:/\bmemo\b|\bsop\b|document (a|the|our) process|early check-?in/i, agent:"sage", key:"sg_memo"},
   {re:/egg|farm|feed|poultry|chicken/i, agent:"fern", key:"fe_eggs"},
   {re:/cement|rebar|moronimaya.*(quote|po|purchas)|canvass/i, agent:"quinn", key:"q_quote"},
   {re:/project|villa|site|design|architect|interior|blocker/i, agent:"savi", key:"sv_status"},
@@ -386,7 +433,7 @@ const KEYWORDS = [
   {re:/payroll|overtime|\bot\b|cut-?off|payslip|sweldo|sahod/i, agent:"remy", key:"rm_reg"},
   {re:/sss|philhealth|pag-?ibig|hmo|dependent|benefit/i, agent:"bennie", key:"bn_hmo"},
   {re:/clinic|medicine|nurse|fit to work|sick|tambal/i, agent:"mira", key:"mi_visit"},
-  {re:/\bleave\b|dress code|onboard|new hire|\bhr\b|policy|bakasyon/i, agent:"harper", key:"h_leave"},
+  {re:/\bleave\b|dress code|\bhr\b|policy|bakasyon/i, agent:"harper", key:"h_leave"},
   {re:/forecast/i, agent:"ravis", key:"r_fcst"},
   {re:/briefing|huddle|out of order/i, agent:"otto", key:"o_brief"},
   {re:/bills? due|payables|supplier bill/i, agent:"penny", key:"p_due"},
@@ -433,6 +480,7 @@ const STATS = {
   remy:{answers:9, saved:4, approvals:0, errors:0, budget:7, runs:[1,1,1,2,1,2,1], top:[["Register summary",4],["Next cutoff",3]]},
   bennie:{answers:16, saved:11, approvals:0, errors:0, budget:6, runs:[2,2,3,2,2,3,2], top:[["Add HMO dependent",6],["SSS contributions",5]]},
   mira:{answers:11, saved:5, approvals:0, errors:0, budget:7, runs:[1,2,2,2,1,2,1], top:[["Clinic visits today",5],["Medicine running low",3]]},
-  sodesk:{answers:84, saved:52, approvals:0, errors:0, budget:28, runs:[10,12,11,14,12,13,12], top:[["Printer not printing",21],["Wi-Fi slow",17],["Password reset",14]]}
+  sodesk:{answers:84, saved:52, approvals:0, errors:0, budget:28, runs:[10,12,11,14,12,13,12], top:[["Printer not printing",21],["Wi-Fi slow",17],["Password reset",14]]},
+  sage:{answers:19, saved:8, approvals:0, errors:0, budget:16, runs:[2,2,3,3,3,3,3], top:[["What do I learn first?",8],["Draft a process memo",6],["Onboarding manual",4]]}
 };
 const DAY_LABELS = ["Tue","Wed","Thu","Fri","Sat","Sun","Mon"];

@@ -249,7 +249,7 @@
       <div class="card">
         <div class="card-top">${avatar(byId[x.agent])}<div class="grow"><div class="t">${esc(x.title)}</div><div class="muted small">${esc(byId[x.agent].name)} · ${esc(x.kind)} · ${esc(x.when)}</div></div><span class="tag wait">Waiting</span></div>
         <p>${esc(x.detail)}</p>
-        <dl class="kv"><dt>Approver</dt><dd>${esc(x.who)}</dd><dt>Runs</dt><dd>Once, exactly as shown, before it expires</dd></dl>
+        <dl class="kv"><dt>Approver</dt><dd>${esc(x.who)}</dd><dt>${x.runs ? "Then" : "Runs"}</dt><dd>${x.runs ? esc(x.runs) : "Once, exactly as shown, before it expires"}</dd></dl>
         <div class="actions"><button class="btn" data-yes="${x.id}">Approve</button><button class="btn danger" data-no="${x.id}">Decline</button></div>
       </div>`).join("");
     list.querySelectorAll("[data-yes]").forEach(b => b.addEventListener("click", () => decide(b.dataset.yes, true)));
@@ -262,7 +262,17 @@
   function decide(id, ok) {
     const i = state.approvals.findIndex(x => x.id === id); if (i < 0) return;
     const [x] = state.approvals.splice(i, 1); x.ok = ok; state.decided.unshift(x);
+    // a document needs two signatures: the first yes only passes it to the next signer
+    if (ok && x.next) state.approvals.unshift({...x.next, id:"A-" + (state.nextId++), when:"Just now"});
     updateCount(); renderApprovals();
+    if (x.runs) {
+      const said = !ok ? `The ${x.who} sent it back. It stays a draft.`
+        : x.next ? `The ${x.who} signed. It's still a draft until the ${x.next.who.toLowerCase()} signs too.`
+        : "Both signatures are in. It's official now, and on the reading list.";
+      toast(said);
+      if (state.logs[x.agent]) state.logs[x.agent].push(botHtml(x.agent, `<p>${esc(said)}</p>`));
+      return;
+    }
     toast(ok ? `Approved. ${byId[x.agent].name} runs it once, and it's logged.` : `Declined. ${byId[x.agent].name} won't do it, and it's logged.`);
     const log = state.logs[x.agent];
     if (log) log.push(botHtml(x.agent, ok ? `<p>✔ The ${esc(x.who)} approved <b>${esc(x.title)}</b>. Done, and recorded in the audit log.</p>` : `<p>The ${esc(x.who)} declined <b>${esc(x.title)}</b>. I won't go ahead.</p>`));
@@ -359,6 +369,8 @@
           <ul><li>Villa block B is 2 weeks behind, waiting on windows</li><li>2 Moronimaya deliveries late</li><li>BW Farms egg sales covered feed cost 1.6 times this week</li></ul>
           <h3>Audit and checks (Audra, Chester)</h3>
           <ul><li>1 possible duplicate payment to check</li><li>9 checks prepared, waiting for approval to print</li></ul>
+          <h3>Solea University (Sage)</h3>
+          <ul><li>2 documents became official this week; 1 is waiting for a department head</li></ul>
           <h3>IT help desk (SoDesk)</h3>
           <ul><li>6 open tickets, 1 near its time limit</li><li>12 of 31 tickets this week solved by self-help</li></ul>
           <h3>Waiting for a yes</h3>
