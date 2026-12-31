@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1d79b8">
 <title>Scarlett demo</title>
 <meta name="claude:search" content="A clickable preview of Scarlett, a hotel group's AI agent assistant, running on sample data. Visitors chat with Scarlett and department agents, approve drafted requests, and browse a director dashboard and a daily morning report email. Blue and yellow chat app look, works on phones.">
-<link rel="icon" href="scarlett.svg" type="image/svg+xml">
+<link rel="icon" href="brand/scarlett.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,7 +15,7 @@
 
 <header class="top">
   <div class="brand">
-    <img src="scarlett.svg" alt="" width="40" height="40">
+    <img src="brand/scarlett.png" alt="" width="40" height="40" class="round">
     <div>
       <div class="brand-name">Scarlett</div>
       <div class="brand-sub">Solea Hotels &amp; Resorts · AI agents</div>
@@ -25,10 +25,22 @@
     <span>Viewing as</span>
     <select id="viewas" aria-label="Viewing as">
       <option value="director">Director</option>
-      <option value="engineering">Staff · Engineering</option>
-      <option value="operations">Staff · Operations</option>
-      <option value="purchasing">Staff · Purchasing</option>
-      <option value="mis_user">Staff · any department (IT help)</option>
+      <option value="engineering">Staff · Engineering (Watt)</option>
+      <option value="reservations">Staff · Reservations and revenue (RAVIS)</option>
+      <option value="accounting">Staff · Accounting (Penny)</option>
+      <option value="purchasing">Staff · Purchasing, Solea (Percy)</option>
+      <option value="mor_purchasing">Staff · Purchasing, Moronimaya (Quinn)</option>
+      <option value="bwfarms">Staff · Accounting, BW Farms (Fern)</option>
+      <option value="mor_projects">Staff · Projects, Moronimaya (SAVI)</option>
+      <option value="operations">Staff · Operations (Otto)</option>
+      <option value="fnb">Staff · Food and beverage (Basil)</option>
+      <option value="hr">Staff · HR (Harper)</option>
+      <option value="payroll">Staff · Payroll (Remy)</option>
+      <option value="benefits">Staff · Benefits (Bennie)</option>
+      <option value="clinic">Staff · Clinic (Mira)</option>
+      <option value="audit">Staff · Audit (Audra)</option>
+      <option value="checks">Staff · Check printing (Chester)</option>
+      <option value="mis_user">Staff · any department, IT help (SoDesk)</option>
     </select>
   </label>
 </header>
@@ -91,20 +103,21 @@
 
 <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle" hidden>
   <div class="welcome-card">
-    <img src="scarlett.svg" alt="" width="72" height="72">
+    <img src="brand/scarlett.png" alt="" width="72" height="72" class="round">
     <h2 id="wTitle">Maayong adlaw! I'm Scarlett.</h2>
-    <p>This is a clickable preview of how Solea's AI agents will work. Everything runs in your browser with sample data, so tap around freely.</p>
+    <p>This is a clickable preview of how Solea's AI agents will work. All 16 department agents are here to try. Everything runs in your browser with sample data, so tap around freely.</p>
     <ul>
       <li><b>Chat:</b> tap a suggestion, or type a question.</li>
       <li><b>Approvals:</b> agents draft, a person says yes.</li>
       <li><b>Dashboard</b> and the <b>9 AM report</b>: what directors see each day.</li>
-      <li><b>Viewing as</b> (top right): switch between a director and staff.</li>
+      <li><b>Viewing as</b> (top right): switch between a director and your own department.</li>
+      <li><b>Feedback</b> on each agent: opens an email to MIS so we can fix what you found.</li>
     </ul>
     <button id="wGo">Start</button>
   </div>
 </div>
 
-<footer class="foot">Scarlett preview · sample data only · <a href="#" id="reset">Reset demo</a></footer>
+<footer class="foot">Scarlett preview · sample data only · <a href="#" id="footFb">Send feedback</a> · <a href="#" id="reset">Reset demo</a></footer>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

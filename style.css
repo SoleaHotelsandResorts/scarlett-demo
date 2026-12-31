@@ -154,3 +154,16 @@ table.data tr.click{cursor:pointer} table.data tr.click:hover td{background:var(
   .msg{max-width:100%}
   .page{padding:12px}
 }
+
+/* avatars from images, feedback buttons */
+.av.pic{background:transparent}
+.av.pic img{object-fit:cover;display:block}
+img.round{border-radius:50%}
+.chat-head .grow{flex:1;min-width:0}
+.btn.fb{text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px;padding:6px 10px}
+.card .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@media (max-width:760px){
+  .chat-head{padding:8px 10px;gap:8px}
+  .chat-head .tag{font-size:10px}
+  .chat-head .btn.fb{padding:5px 8px;font-size:12px;min-height:32px}
+}
