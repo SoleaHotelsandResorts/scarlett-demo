@@ -6,9 +6,9 @@ Everything runs in the browser with made-up sample data and scripted replies, wi
 
 What you can try:
 
-- **Chat** with Scarlett (directors) or any of the 16 department agents (staff), in English, Bisaya or Taglish
+- **Chat** with Scarlett (directors) or any of the 17 department agents (staff), in English, Bisaya or Taglish
 - **Feedback** on every agent: opens a prefilled email to sodesk@soleahotels.com
-- **Approvals**: agents draft, a named person says yes
+- **Approvals**: agents draft, a named person says yes. Sage's documents need two: the department head, then the final approver
 - **Dashboard**: one row per agent, and each agent's own page
 - **9 AM report**: the daily email to directors
 - **Agents**: who does what, wave by wave
