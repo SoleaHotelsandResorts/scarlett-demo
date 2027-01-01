@@ -15,6 +15,8 @@ What you can try:
 
 Open `index.html` in a browser, or view the GitHub Pages site.
 
+On a phone, add it to the home screen to use it like an app: in Safari tap Share, then Add to Home Screen; in Chrome on Android open the menu, then Add to Home screen. `manifest.webmanifest` holds the name and icons. There is no service worker, so nothing is kept offline and testers don't get stuck on an old version.
+
 HR, payroll, benefits and clinic agents (Harper, Remy, Bennie, Mira) show made-up people only.
 
 Agent pictures come from `brand/agents/` (copied from the Scarlett app's brand folder).

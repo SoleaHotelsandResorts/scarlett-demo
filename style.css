@@ -141,11 +141,11 @@ table.data tr.click{cursor:pointer} table.data tr.click:hover td{background:var(
   .tabs button{flex-direction:column;gap:0;font-size:11px;padding:5px 2px}
   .tabs .ico{font-size:18px}
   .tabs .count{position:absolute;top:2px;right:calc(50% - 22px)}
-  body{padding-bottom:64px}
-  .foot{padding-bottom:80px}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .foot{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   .brand-sub{display:none}
   .top{padding:8px 12px}
-  #view-chat{flex-direction:column;height:calc(100dvh - 190px);min-height:420px}
+  #view-chat{flex-direction:column;height:calc(100dvh - 190px - env(safe-area-inset-bottom));min-height:420px}
   .picker{width:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;padding:6px 8px;flex:none}
   .picker h3{display:none}
   .agent-btn{flex-direction:column;gap:2px;width:68px;flex:none;padding:6px 2px;text-align:center}
