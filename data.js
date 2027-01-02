@@ -8,11 +8,11 @@ const AGENTS = [
   {id:"otto", img:"brand/agents/otto.png", name:"Otto", dept:"Operations", wave:"Wave 1 · January", status:"built", color:"#2e8b57",
    about:"Makes the daily rooms briefing and pickup report, watches arrivals and departures, and chases guest requests nobody has accepted."},
   {id:"ravis", img:"brand/agents/ravis.png", name:"RAVIS", dept:"Reservations and revenue", wave:"Wave 1 · January", status:"built", color:"#7b4fb5",
-   about:"Reservations and revenue in one: pickup, rates and allotment, the forecast, competitor rate checks, deposits due, follow-ups and BEO drafts."},
+   about:"Reservations and revenue in one: pickup, rates and allotment, the forecast, competitor rate checks, deposits due and reservation follow-ups."},
   {id:"penny", img:"brand/agents/penny.png", name:"Penny", dept:"Finance and accounting", wave:"Wave 1 · January", status:"built", color:"#c0397b",
    about:"Matches receipt photos to purchase orders so Accounting reviews only the exceptions."},
   {id:"basil", img:"brand/agents/basil.png", name:"Basil", dept:"Food and beverage", wave:"Wave 2 · Feb to Mar", status:"built", color:"#5a8f29",
-   about:"Watches orders that sit too long and items marked 86 that still show. Never punches into the POS."},
+   about:"Watches orders that sit too long and items marked 86 that still show. Drafts banquet event orders (BEOs) and event follow-ups for the Sales and Events head. Never punches into the POS."},
   {id:"percy", img:"brand/agents/percy.png", name:"Percy", dept:"Purchasing", wave:"Wave 2 · Feb to Mar", status:"built", color:"#0f7c86",
    about:"Sourcing rules and landed-cost quote comparisons (price, shipping, duty, VAT). Flags sellers with no BIR-valid receipt. Never orders or pays."},
   {id:"sodesk", img:"brand/agents/sodesk.png", name:"SoDesk", dept:"MIS help desk", wave:"Wave 2 · Feb to Mar", status:"built", color:"#1d79b8",
@@ -70,8 +70,9 @@ const SCRIPTS = {
 <li>Pool pump 4, filter backwash: 1 day</li></ol>
 <p>Gi-assign na ni Watt sa Chief Engineer. Want me to ask for this week's full schedule?</p>`, actions:[{label:"Yes, show the schedule", ask:"w_sched"}]},
     {q:"Who handles reservations?", key:"s_who", a:`
-<p><b>RAVIS</b> handles both reservations and revenue: pickup, rates and allotment, deposits due, follow-ups and BEO drafts.</p>
-<p>Reservations staff chat with RAVIS directly. When you ask me, I pass it to RAVIS and bring the answer back. Rate changes always wait for the Revenue Manager's yes.</p>`, actions:[{label:"Ask RAVIS about this weekend", ask:"r_rates"}]},
+<p><b>RAVIS</b> handles both reservations and revenue: pickup, rates and allotment, deposits due and reservation follow-ups.</p>
+<p>Reservations staff chat with RAVIS directly. When you ask me, I pass it to RAVIS and bring the answer back. Rate changes always wait for the Revenue Manager's yes.</p>
+<p>BEOs and event follow-ups are separate: they belong to the Sales and Events head, and Basil drafts them.</p>`, actions:[{label:"Ask RAVIS about this weekend", ask:"r_rates"}]},
     {q:"Can an agent see another department's data?", key:"s_walls", a:`
 <p>No. Every record carries a department, and the database itself hides other departments' rows from each agent. So even if a prompt goes wrong, Watt can't read Accounting's data, and Moronimaya and BW Farms have walls of their own.</p>
 <p>Try it: switch <b>Viewing as</b> to <i>Staff · Engineering</i> and ask about receipts.</p>`},
@@ -208,7 +209,18 @@ Solea Reservations</div>`, actions:[{label:"Send for Reservations' yes", approva
     {q:"Top food cost items this week", key:"b_cost", a:`
 <p>This week's top 3 by food cost, sample figures:</p>
 <ol><li>Imported beef: PHP 48,200, up 12% on last week</li><li>Prawns: PHP 31,900</li><li>Cheese: PHP 18,600</li></ol>
-<p>Beef usage went up with the Christmas buffet. Want me to ask Percy for fresh quotes?</p>`}
+<p>Beef usage went up with the Christmas buffet. Want me to ask Percy for fresh quotes?</p>`},
+    {q:"Draft a BEO for Saturday's seminar", key:"b_beo", a:`
+<p>Here's a draft banquet event order. It's not final until the Sales and Events head says yes.</p>
+<div class="draft">BANQUET EVENT ORDER (draft)
+Event: Seminar group Y, Saturday, 8:00 AM to 5:00 PM
+Venue: Function room 1, classroom setup
+Guests: 45 expected, final count to confirm
+Food: AM snack 10:00, lunch buffet 12:00, PM snack 3:00
+Kitchen note: 3 vegetarian meals
+Equipment: projector, 2 microphones</div>
+<p>Still missing: the <b>final guest count</b>. I've drafted a follow-up asking the client for it, for Sales and Events to send.</p>`,
+     actions:[{label:"Send for Sales and Events' yes", approval:{agent:"basil", title:"BEO: Seminar group Y, Saturday", who:"Sales and Events Head", detail:"45 guests, classroom setup, lunch buffet and 2 snacks. Final guest count still to confirm; a follow-up to the client is drafted.", kind:"Event order"}}]}
   ],
   percy: [
     {q:"Compare quotes for a 24-port PoE switch", key:"pc_quote", a:`
@@ -425,6 +437,7 @@ const KEYWORDS = [
   {re:/checklist.*(onboard|new hire)|onboard.*checklist/i, agent:"harper", key:"h_onboard"},
   {re:/onboard|new hire|new employee|manual/i, agent:"sage", key:"sg_onb"},
   {re:/\bmemo\b|\bsop\b|document (a|the|our) process|early check-?in/i, agent:"sage", key:"sg_memo"},
+  {re:/\bbeos?\b|banquet|\bevent (order|follow)|follow-?\s?ups?.*\bevents?\b/i, agent:"basil", key:"b_beo"},
   {re:/egg|farm|feed|poultry|chicken/i, agent:"fern", key:"fe_eggs"},
   {re:/cement|rebar|moronimaya.*(quote|po|purchas)|canvass/i, agent:"quinn", key:"q_quote"},
   {re:/project|villa|site|design|architect|interior|blocker/i, agent:"savi", key:"sv_status"},
